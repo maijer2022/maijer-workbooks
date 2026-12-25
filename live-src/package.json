@@ -1,0 +1,12 @@
+{
+  "name": "maijer-live",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PowerPoint 課堂互動增益集：選擇題、排序題、文字雲（GitHub Pages + Firebase）",
+  "scripts": {
+    "build": "esbuild src/join.js src/host.js --bundle --minify --format=iife --target=es2020 --outdir=../live/vendor/live"
+  },
+  "dependencies": { "firebase": "^13.5.1" },
+  "devDependencies": { "esbuild": "*" }
+}

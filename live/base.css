@@ -1,0 +1,22 @@
+@font-face { font-family: Mukta; font-weight: 500; font-display: swap; src: url(vendor/mukta-500.woff2) format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(vendor/mukta-700.woff2) format("woff2"); }
+:root {
+  --teal: #00A29A; --teal-ink: #007A74; --orange: #F8B62D;
+  --ink: #2E2A2B; --char: #393536; --band: #E9E9E9; --mute: #6E696A; --ground: #fff;
+  --num: Mukta, "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); background: var(--ground);
+  font-family: "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", sans-serif;
+  font-style: normal; line-height: 1.5;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 3px solid var(--orange); outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

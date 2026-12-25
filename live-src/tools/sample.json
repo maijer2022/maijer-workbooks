@@ -1,0 +1,5 @@
+[
+ {"qid":"sample0choice","type":"choice","title":"準備一份簡報時，你最花時間的是哪一段？","options":[{"id":"a1","t":"蒐集資料"},{"id":"b2","t":"整理架構"},{"id":"c3","t":"製作投影片"},{"id":"d4","t":"上台前演練"}],"max":1,"auto":true,"instant":false,"theme":"light"},
+ {"qid":"sample0ranking","type":"ranking","title":"主管聽你簡報時，最在意什麼？請依重要程度排序","options":[{"id":"a1","t":"結論是否清楚"},{"id":"b2","t":"數據是否可信"},{"id":"c3","t":"下一步與需要的決策"},{"id":"d4","t":"風險與備案"}],"max":4,"auto":true,"instant":false,"theme":"light"},
+ {"qid":"sample0words","type":"wordcloud","title":"用一個詞形容你最近一次的簡報","options":[],"max":3,"auto":true,"instant":true,"theme":"light"}
+]

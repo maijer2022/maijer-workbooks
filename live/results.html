@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>作答結果</title>
+<link rel="icon" href="icon-64.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: 860px; margin: 0 auto; padding: 56px 24px 120px; }
+  h1 { font-size: 36px; line-height: 1.25; margin: 0; }
+  .sub { color: var(--mute); margin: 8px 0 0; font-size: 16px; }
+  .run { margin-top: 80px; }
+  .run > header { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+  h2 { font-size: 22px; margin: 0; }
+  .dl { border: 0; background: none; padding: 6px 0; color: var(--teal-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+  article { padding: 28px 0; border-bottom: 1px solid var(--band); }
+  h3 { font-size: 18px; margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+  .meta { color: var(--mute); font-size: 15px; margin: 2px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  td { padding: 5px 0; vertical-align: baseline; overflow-wrap: anywhere; }
+  td.v { text-align: right; white-space: nowrap; padding-left: 24px; font-family: var(--num); font-weight: 700; }
+  .words { margin: 0; font-size: 16px; }
+</style>
+</head>
+<body>
+<main id="m"><h1>作答結果</h1><p class="sub">載入中</p></main>
+<script src="config.js"></script>
+<script src="vendor/live/host.js"></script>
+<script>
+"use strict";
+const m = document.getElementById("m");
+const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.filter((x) => x != null)); return n; };
+const h = new URLSearchParams(location.hash.slice(1));
+const NAMES = { choice: "選擇題", ranking: "排序題", wordcloud: "文字雲" };
+const day = (t) => new Date(t).toLocaleString("zh-TW", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const say = (t) => m.replaceChildren(el("h1", { textContent: "作答結果" }), el("p", { className: "sub", textContent: t }));
+
+function lines(q) { // [標籤, 數值, 說明]
+  const t = q.tally, name = (id) => q.options.find((o) => o.id === id)?.t ?? "";
+  if (q.type === "wordcloud") return t.words.map((w) => [w.w, w.n, w.hidden ? "已隱藏" : ""]);
+  if (q.type === "choice") return t.items.map((i) => [name(i.id), i.n, t.n ? Math.round(i.n / t.n * 100) + "%" : ""]);
+  return [...t.items].sort((a, b) => (a.avg ?? 99) - (b.avg ?? 99)).map((i) => [name(i.id), i.avg == null ? "" : i.avg.toFixed(2), `${i.top} 人排第一`]);
+}
+const cell = (v) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // 學員填的文字不能被 Excel 當成公式
+  return `"${s.replace(/"/g, '""')}"`;
+};
+function csv(run, qs, code) {
+  const out = [["題號", "題型", "題目", "作答人數", "選項或詞", "人數／平均名次", "補充"]];
+  qs.forEach((q, i) => lines(q).forEach((l) => out.push([i + 1, NAMES[q.type], q.title, q.tally.n, ...l])));
+  out.push([], ["逐筆作答（匿名）"], ["題號", "作答時間", "答案"]);
+  qs.forEach((q, i) => q.answers.forEach((v) => out.push([i + 1, day(v.at), v.a.map((x) => q.type === "wordcloud" ? x : q.options.find((o) => o.id === x)?.t ?? "").join(q.type === "ranking" ? " > " : "、")])));
+  const blob = new Blob(["\ufeff" + out.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" });
+  const d = new Date(run.at), p = (n) => String(n).padStart(2, "0");
+  const a = el("a", { href: URL.createObjectURL(blob), download: `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_課堂作答結果_第${run.n}場.csv` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+(async () => {
+  const code = h.get("code"), key = h.get("key");
+  if (!code || !key) return say("請從 PowerPoint 裡的「匯出結果」打開這一頁。");
+  try {
+    const j = await Promise.race([Live.exportAll(code, key), new Promise((_, no) => setTimeout(no, 20000, new Error("連線逾時，請重新整理。")))]);
+    const runs = [...j.runs].reverse().map((run) => [run, j.questions.filter((q) => q.run === run.n)]).filter(([, q]) => q.length);
+    if (!runs.length) return say(`教室 ${code} 還沒有作答紀錄。`);
+    m.replaceChildren(el("h1", { textContent: "作答結果" }),
+      el("p", { className: "sub", textContent: `教室 ${code}，共 ${runs.length} 場。這一頁的網址等於你的主持金鑰，請不要轉傳。` }),
+      ...runs.map(([run, qs]) => {
+        const dl = el("button", { className: "dl", textContent: "下載 CSV" });
+        dl.onclick = () => csv(run, qs, code);
+        return el("section", { className: "run" },
+          el("header", {}, el("h2", { textContent: `第 ${run.n} 場，${day(qs[0].at)}` }), dl),
+          ...qs.map((q, i) => el("article", {},
+            el("h3", { textContent: `${i + 1}. ${q.title}` }),
+            el("p", { className: "meta", textContent: `${NAMES[q.type]}，${q.tally.n} 人作答` }),
+            q.type === "wordcloud"
+              ? el("p", { className: "words", textContent: q.tally.words.filter((w) => !w.hidden).map((w) => w.n > 1 ? `${w.w}（${w.n}）` : w.w).join("、") })
+              : el("table", {}, el("tbody", {}, ...lines(q).map(([a, b, c]) => el("tr", {}, el("td", { textContent: a }), el("td", { className: "v", textContent: q.type === "ranking" ? (b === "" ? "" : `平均第 ${b} 名`) : `${b} 人　${c}` }))))))));
+      }));
+  } catch (e) { say(/金鑰|逾時/.test(e.message) ? e.message : "連線失敗，請重新整理。"); }
+})();
+</script>
+</body>
+</html>

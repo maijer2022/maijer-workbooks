@@ -1,0 +1,33 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "ID=424c23ff-49e3-436a-aec3-4c21ea2aaaf0"
+set "DIR=%LOCALAPPDATA%\MaijerLive"
+set "KEY=HKCU\Software\Microsoft\Office\16.0\WEF\Developer"
+if not exist "manifest.xml" goto nofile
+if not exist "%DIR%" mkdir "%DIR%"
+copy /y "manifest.xml" "%DIR%\manifest.xml" >nul || goto fail
+reg add "%KEY%" /v "%ID%" /t REG_SZ /d "%DIR%\manifest.xml" /f >nul || goto fail
+chcp 65001 >nul
+echo.
+echo   安裝完成。
+echo   請把 PowerPoint 全部關閉再打開，然後開啟同資料夾的範例簡報。
+echo.
+pause
+exit /b 0
+
+:nofile
+chcp 65001 >nul
+echo.
+echo   找不到 manifest.xml。請先把壓縮檔解壓縮，再執行 install.cmd。
+echo.
+pause
+exit /b 1
+
+:fail
+chcp 65001 >nul
+echo.
+echo   安裝沒有完成。請把這個畫面拍下來回報。
+echo.
+pause
+exit /b 1

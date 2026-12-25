@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>安裝邁傑互動</title>
+<link rel="icon" href="icon-64.png">
+<link rel="stylesheet" href="base.css">
+<style>
+  main { max-width: 720px; margin: 0 auto; padding: 72px 24px 120px; font-size: 18px; }
+  h1 { font-size: clamp(34px, 7vw, 52px); line-height: 1.2; margin: 0 0 16px; }
+  .sub { color: var(--mute); margin: 0 0 40px; }
+  .go { border: 0; border-radius: 6px; background: var(--teal); color: #fff; font-weight: 700; font-size: 20px; padding: 15px 34px; }
+  .go:disabled { background: var(--band); color: var(--mute); }
+  ol { list-style: none; margin: 80px 0 0; padding: 0; counter-reset: n; }
+  ol li { counter-increment: n; border-top: 1px solid var(--band); padding: 24px 0 24px 56px; position: relative; }
+  ol li::before { content: counter(n); position: absolute; left: 0; top: 18px; font: 700 34px/1.2 var(--num); color: var(--ink); }
+  b { display: block; }
+  li p { margin: 4px 0 0; color: var(--mute); font-size: 17px; }
+  .err { color: #B3261E; min-height: 1.5em; font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>邁傑互動，安裝到 PowerPoint</h1>
+  <p class="sub">適用 Windows 版 PowerPoint（Microsoft 365）。只有講師的電腦要裝，學員用手機瀏覽器作答。</p>
+  <button class="go" id="go">下載安裝包</button>
+  <p class="err" id="err"></p>
+  <ol>
+    <li><b>解壓縮，再執行 install.cmd</b><p>在 zip 檔按右鍵選「解壓縮全部」。如果 Windows 跳出保護提示，點「其他資訊」，再點「仍要執行」。</p></li>
+    <li><b>把 PowerPoint 全部關閉，再打開範例簡報</b><p>「範例_三種題型.pptx」裡有三頁，分別是選擇題、排序題、文字雲。</p></li>
+    <li><b>把範例頁複製到你的教材，按「編輯題目」</b><p>要加一題，就複製一頁來改。也可以從「常用」分頁的「增益集」插入「邁傑互動」。</p></li>
+    <li><b>放映到那一頁，學員掃碼作答</b><p>整份教材用同一組代碼。學員掃一次，之後換題時手機會自動跟著換。</p></li>
+  </ol>
+</main>
+<script src="vendor/fflate.js"></script>
+<script>
+"use strict";
+const go = document.getElementById("go"), err = document.getElementById("err");
+const get = async (p) => { const r = await fetch(p, { cache: "no-store" }); if (!r.ok) throw new Error(p); return new Uint8Array(await r.arrayBuffer()); };
+go.onclick = async () => {
+  go.disabled = true; err.textContent = "";
+  try {
+    const [man, ins, un, ppt] = await Promise.all(["manifest.template.xml", "install/install.cmd.txt", "install/uninstall.cmd.txt", "install/sample.pptx"].map(get));
+    const xml = new TextDecoder().decode(man).replaceAll("__BASE__", new URL(".", location.href).href.slice(0, -1)).replaceAll("__ORIGIN__", location.origin);
+    const zip = fflate.zipSync({ "install.cmd": ins, "uninstall.cmd": un, "manifest.xml": fflate.strToU8(xml), "範例_三種題型.pptx": [ppt, { level: 0 }] });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([zip], { type: "application/zip" })), download: "邁傑互動_安裝包.zip" });
+    document.body.append(a); a.click(); a.remove();
+  } catch { err.textContent = "下載沒有成功，請重新整理再試一次。"; }
+  go.disabled = false;
+};
+</script>
+</body>
+</html>

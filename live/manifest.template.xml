@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ContentApp">
+  <Id>424c23ff-49e3-436a-aec3-4c21ea2aaaf0</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>邁傑企管顧問有限公司</ProviderName>
+  <DefaultLocale>zh-TW</DefaultLocale>
+  <DisplayName DefaultValue="邁傑互動"/>
+  <Description DefaultValue="在投影片上放選擇題、排序題與文字雲，學員用手機掃碼作答，結果即時顯示。"/>
+  <IconUrl DefaultValue="__BASE__/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="__BASE__/icon-64.png"/>
+  <SupportUrl DefaultValue="__BASE__/setup.html"/>
+  <AppDomains>
+    <AppDomain>__ORIGIN__</AppDomain>
+    <AppDomain>https://learn.mjpcg.com</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="__BASE__/widget.html"/>
+    <RequestedWidth>960</RequestedWidth>
+    <RequestedHeight>540</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <AllowSnapshot>true</AllowSnapshot>
+</OfficeApp>

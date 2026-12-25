@@ -1,0 +1,9 @@
+@echo off
+setlocal
+reg delete "HKCU\Software\Microsoft\Office\16.0\WEF\Developer" /v "424c23ff-49e3-436a-aec3-4c21ea2aaaf0" /f >nul 2>nul
+if exist "%LOCALAPPDATA%\MaijerLive\manifest.xml" del "%LOCALAPPDATA%\MaijerLive\manifest.xml"
+chcp 65001 >nul
+echo.
+echo   已移除。重新開啟 PowerPoint 後生效。
+echo.
+pause
